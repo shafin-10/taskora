@@ -1,6 +1,7 @@
 import Mailgen from "mailgen";
 import nodemailer from "nodemailer";
-import config from "../config";
+import config from "../config/index.js";
+
 
 const emailVerificationMailgenContent = (username, verificationUrl) => {
   return {
