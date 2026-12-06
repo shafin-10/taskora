@@ -3,6 +3,7 @@ import cors from "cors";
 import config from "./config/index.js";
 import { healthCheck } from "./controllers/healthCheck.controller.js";
 import authRouter from "./routes/auth.router.js";
+import projectRouter from "./routes/project.router.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
 
@@ -29,6 +30,7 @@ app.use(cookieParser());
 
 app.use("/api/v1/healthCheck", healthCheck);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/projects", projectRouter);
 
 app.use(errorMiddleware);
 export default app;

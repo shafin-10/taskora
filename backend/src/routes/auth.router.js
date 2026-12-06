@@ -6,7 +6,7 @@ import { verifyJWT } from "../middlewares/auth.middleware.js"
 const router = Router();
 
 router
-  .route("/register") //p
+  .route("/register")
   .post(userRegistrationValidator(), validate, registerUser);
 router.route("/login").post(userLoginValidator(), validate, loginUser);
 router.route("/verify-email/:verificationToken").get(verifyEmail);

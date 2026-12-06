@@ -51,7 +51,7 @@ Project Camp Backend is a RESTful API service designed to support collaborative 
 - **Task Deletion:** Remove tasks from projects
 - **File Attachments:** Support for multiple file attachments on tasks
 - **Task Assignment:** Assign tasks to specific team members
-- **Status Tracking:** Three-state status system (Todo, In Progress, Done)
+- **Status Tracking:** Three-state status system (Todo, In Progress, Completed)
 
 #### 3.5 Subtask Management
 
