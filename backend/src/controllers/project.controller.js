@@ -84,7 +84,7 @@ const createProjects = asyncHandler(async (req, res) => {
     await ProjectMember.create({
         user: new mongoose.Types.ObjectId(req.user._id),
         project: new mongoose.Types.ObjectId(newProject._id),
-        role: UserRoleEnum.PROJECT_ADMIN,
+        role: UserRoleEnum.ADMIN,
     });
 
     return res
