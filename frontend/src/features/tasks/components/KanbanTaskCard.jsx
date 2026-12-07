@@ -1,0 +1,193 @@
+import { Link } from "react-router";
+import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
+import { formatDistanceToNow } from "date-fns";
+import {
+  ExternalLink,
+  GripVertical,
+  MoreHorizontal,
+  Paperclip,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+
+function getInitials(user) {
+  const source = user?.fullName || user?.username || "?";
+  return source
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export function TaskCardBody({
+  task,
+  projectId,
+  canManage,
+  onEdit,
+  onDelete,
+  isOverlay = false,
+}) {
+  const attachmentCount = task.attachments?.length || 0;
+  const assignee = task.assignedTo;
+  const timestamp = task.updatedAt || task.createdAt;
+
+  return (
+    <div
+      className={cn(
+        "rounded-lg border border-border bg-card p-3.5 text-left shadow-xs transition-colors",
+        !isOverlay && "hover:border-foreground/20",
+        isOverlay && "rotate-1 border-primary/40 shadow-md",
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-start gap-1.5">
+          {canManage ? (
+            <GripVertical className="mt-0.5 size-3.5 shrink-0 text-muted-foreground/60" />
+          ) : null}
+          <Link
+            to={`/app/projects/${projectId}/tasks/${task._id}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="line-clamp-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
+          >
+            {task.title}
+          </Link>
+        </div>
+
+        {!isOverlay ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onPointerDown={(e) => e.stopPropagation()}
+                className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label="Task actions"
+              >
+                <MoreHorizontal className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to={`/app/projects/${projectId}/tasks/${task._id}`}>
+                  <ExternalLink className="size-4" />
+                  Open details
+                </Link>
+              </DropdownMenuItem>
+              {canManage ? (
+                <>
+                  <DropdownMenuItem onClick={() => onEdit(task)}>
+                    <Pencil className="size-4" />
+                    Edit task
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => onDelete(task)}
+                    className="text-destructive focus:text-destructive"
+                  >
+                    <Trash2 className="size-4" />
+                    Delete task
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+      </div>
+
+      {task.description ? (
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          {task.description}
+        </p>
+      ) : null}
+
+      <div className="mt-3 flex items-center justify-between gap-2 pt-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-2.5">
+          {attachmentCount > 0 ? (
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Paperclip className="size-3" />
+              {attachmentCount}
+            </span>
+          ) : null}
+          {timestamp ? (
+            <span>
+              {formatDistanceToNow(new Date(timestamp), { addSuffix: true })}
+            </span>
+          ) : null}
+        </div>
+
+        {assignee ? (
+          <Avatar
+            className="size-6"
+            title={assignee.fullName || assignee.username}
+          >
+            {assignee.avatar?.url ? (
+              <AvatarImage
+                src={assignee.avatar.url}
+                alt={assignee.fullName || assignee.username}
+              />
+            ) : null}
+            <AvatarFallback className="text-[10px]">
+              {getInitials(assignee)}
+            </AvatarFallback>
+          </Avatar>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function KanbanTaskCard({
+  task,
+  projectId,
+  canManage,
+  onEdit,
+  onDelete,
+}) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: task._id,
+      disabled: !canManage,
+      data: {
+        task,
+        status: task.status,
+      },
+    });
+
+  const style = transform
+    ? {
+        transform: CSS.Translate.toString(transform),
+      }
+    : undefined;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...(canManage ? { ...listeners, ...attributes } : {})}
+      className={cn(
+        canManage && "cursor-grab active:cursor-grabbing",
+        isDragging && "opacity-35",
+      )}
+    >
+      <TaskCardBody
+        task={task}
+        projectId={projectId}
+        canManage={canManage}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+    </div>
+  );
+}

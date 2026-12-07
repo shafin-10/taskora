@@ -1,0 +1,9 @@
+import { z } from "zod";
+
+export const projectNoteSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, "Note content is required")
+    .max(5000, "Note content is too long"),
+});
