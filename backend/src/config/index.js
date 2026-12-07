@@ -21,7 +21,7 @@ const config = {
     mailtrapUser: process.env.MAILTRAP_SMTP_USER,
     mailtrapPass: process.env.MAILTRAP_SMTP_PASS,
     mailFrom: process.env.MAIL_FROM || "mail.taskora@example.com",
-
+    serverUrl : process.env.SERVER_URL,
     forgotPasswordUrl: process.env.FORGOT_PASSWORD_REDIRECT_URL,
 };
 

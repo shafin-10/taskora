@@ -1,5 +1,5 @@
 import { body } from "express-validator";
-import { AvailableUserRole } from "../utils/constants.js";
+import { AvailableUserRole, AvailableTaskStatus } from "../utils/constants.js";
 const passwordValidation = (fieldName = "password", label = "Password") =>
     body(fieldName)
         .trim()
@@ -113,6 +113,58 @@ const updateMemberRoleValidator = () => {
     ];
 };
 
+const createTaskValidator = () => {
+    return [
+        body("title").trim().notEmpty().withMessage("Title is required"),
+        body("description").optional().trim(),
+        body("assignedTo")
+            .optional()
+            .isMongoId()
+            .withMessage("Invalid assignedTo user id"),
+        body("status")
+            .optional()
+            .isIn(AvailableTaskStatus)
+            .withMessage("Status is invalid"),
+    ];
+};
+
+const updateTaskValidator = () => {
+    return [
+        body("title")
+            .optional()
+            .trim()
+            .notEmpty()
+            .withMessage("Title cannot be empty"),
+        body("description").optional().trim(),
+        body("assignedTo")
+            .optional()
+            .isMongoId()
+            .withMessage("Invalid assignedTo user id"),
+        body("status")
+            .optional()
+            .isIn(AvailableTaskStatus)
+            .withMessage("Status is invalid"),
+    ];
+};
+
+const createSubtaskValidator = () => {
+    return [body("title").trim().notEmpty().withMessage("Title is required")];
+};
+
+const updateSubtaskValidator = () => {
+    return [
+        body("title")
+            .optional()
+            .trim()
+            .notEmpty()
+            .withMessage("Title cannot be empty"),
+        body("isCompleted")
+            .optional()
+            .isBoolean()
+            .withMessage("isCompleted must be a boolean"),
+    ];
+};
+
 export {
     userRegistrationValidator,
     userLoginValidator,
@@ -122,4 +174,8 @@ export {
     createProjectValidator,
     addMemberToProjectValidator,
     updateMemberRoleValidator,
+    createTaskValidator,
+    updateTaskValidator,
+    createSubtaskValidator,
+    updateSubtaskValidator,
 };
