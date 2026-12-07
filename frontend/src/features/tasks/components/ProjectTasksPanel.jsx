@@ -9,7 +9,7 @@ import {
   Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GooeyInput } from "@/components/ui/gooey-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { TaskKanbanBoard } from "@/features/tasks/components/TaskKanbanBoard";
@@ -157,15 +157,14 @@ export function ProjectTasksPanel({ projectId, role }) {
       {/* Toolbar: search, filters, sort, view switcher, create */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
-          <div className="relative w-full sm:w-56">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search tasks..."
-              className="pl-9"
-            />
-          </div>
+          <GooeyInput
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+            placeholder="Search..."
+            collapsedWidth={108}
+            expandedWidth={195}
+            className="justify-start"
+          />
 
           <select
             aria-label="Filter by status"

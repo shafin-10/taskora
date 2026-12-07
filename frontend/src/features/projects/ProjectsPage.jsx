@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertCircle, FolderKanban, Plus, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GooeyInput } from "@/components/ui/gooey-input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -71,15 +71,14 @@ export function ProjectsPage() {
 
       {/* Search & role filter bar */}
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search projects..."
-            className="pl-9"
-          />
-        </div>
+        <GooeyInput
+          value={searchQuery}
+          onValueChange={setSearchQuery}
+          placeholder="Search..."
+          collapsedWidth={108}
+          expandedWidth={200}
+          className="justify-start"
+        />
 
         <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1">
           {ROLE_FILTERS.map((filter) => {

@@ -11,7 +11,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -137,20 +137,25 @@ export function TaskCardBody({
         </div>
 
         {assignee ? (
-          <Avatar
-            className="size-6"
-            title={assignee.fullName || assignee.username}
+          <div
+            data-no-card-nav="true"
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
           >
-            {assignee.avatar?.url ? (
-              <AvatarImage
-                src={assignee.avatar.url}
-                alt={assignee.fullName || assignee.username}
-              />
-            ) : null}
-            <AvatarFallback className="text-[10px]">
-              {getInitials(assignee)}
-            </AvatarFallback>
-          </Avatar>
+            <AnimatedTooltip
+              avatarClassName="size-7"
+              items={[
+                {
+                  id: assignee._id || assignee.username || "assignee",
+                  name: assignee.fullName || assignee.username || "Assignee",
+                  designation: assignee.username
+                    ? `@${assignee.username}`
+                    : "Assigned",
+                  image: assignee.avatar?.url,
+                },
+              ]}
+            />
+          </div>
         ) : null}
       </div>
     </div>

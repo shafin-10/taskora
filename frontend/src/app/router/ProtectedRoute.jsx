@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuthStore } from "@/stores/auth.store";
+import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton";
 
 export function ProtectedRoute() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -7,11 +8,7 @@ export function ProtectedRoute() {
   const location = useLocation();
 
   if (isAuthChecking) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50 text-sm text-neutral-600">
-        Checking session...
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (!isAuthenticated) {

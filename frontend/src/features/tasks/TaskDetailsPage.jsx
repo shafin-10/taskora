@@ -9,7 +9,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -264,20 +264,25 @@ export function TaskDetailsPage() {
                 </p>
                 {task.assignedTo ? (
                   <div className="flex items-center gap-2.5">
-                    <Avatar className="size-8">
-                      {task.assignedTo.avatar?.url ? (
-                        <AvatarImage
-                          src={task.assignedTo.avatar.url}
-                          alt={
+                    <AnimatedTooltip
+                      avatarClassName="size-9"
+                      items={[
+                        {
+                          id:
+                            task.assignedTo._id ||
+                            task.assignedTo.username ||
+                            "assignee",
+                          name:
                             task.assignedTo.fullName ||
-                            task.assignedTo.username
-                          }
-                        />
-                      ) : null}
-                      <AvatarFallback className="text-xs">
-                        {getInitials(task.assignedTo)}
-                      </AvatarFallback>
-                    </Avatar>
+                            task.assignedTo.username ||
+                            "Assignee",
+                          designation: task.assignedTo.username
+                            ? `@${task.assignedTo.username}`
+                            : task.assignedTo.email || "Assigned",
+                          image: task.assignedTo.avatar?.url,
+                        },
+                      ]}
+                    />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">
                         {task.assignedTo.fullName || task.assignedTo.username}

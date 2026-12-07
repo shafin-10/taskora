@@ -7,7 +7,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,7 +37,7 @@ export function TaskListView({
   onDeleteTask,
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div className="rounded-xl border border-border bg-card">
       <div className="divide-y divide-border">
         {tasks.map((task) => {
           const statusInfo = TASK_STATUS_META[task.status] || {
@@ -79,24 +79,25 @@ export function TaskListView({
                 </Badge>
 
                 {task.assignedTo ? (
-                  <Avatar
-                    className="size-7"
-                    title={
-                      task.assignedTo.fullName || task.assignedTo.username
-                    }
-                  >
-                    {task.assignedTo.avatar?.url ? (
-                      <AvatarImage
-                        src={task.assignedTo.avatar.url}
-                        alt={
-                          task.assignedTo.fullName || task.assignedTo.username
-                        }
-                      />
-                    ) : null}
-                    <AvatarFallback className="text-[10px]">
-                      {getInitials(task.assignedTo)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <AnimatedTooltip
+                    avatarClassName="size-7"
+                    items={[
+                      {
+                        id:
+                          task.assignedTo._id ||
+                          task.assignedTo.username ||
+                          "assignee",
+                        name:
+                          task.assignedTo.fullName ||
+                          task.assignedTo.username ||
+                          "Assignee",
+                        designation: task.assignedTo.username
+                          ? `@${task.assignedTo.username}`
+                          : "Assigned",
+                        image: task.assignedTo.avatar?.url,
+                      },
+                    ]}
+                  />
                 ) : (
                   <span className="text-xs text-muted-foreground">
                     Unassigned

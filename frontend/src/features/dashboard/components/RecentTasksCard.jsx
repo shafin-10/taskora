@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowRight, CheckSquare } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -89,20 +89,25 @@ export function RecentTasksCard({ tasks }) {
                       {statusInfo.label}
                     </Badge>
                     {task.assignedTo ? (
-                      <Avatar className="size-6">
-                        {task.assignedTo.avatar?.url ? (
-                          <AvatarImage
-                            src={task.assignedTo.avatar.url}
-                            alt={
+                      <AnimatedTooltip
+                        avatarClassName="size-7"
+                        items={[
+                          {
+                            id:
+                              task.assignedTo._id ||
+                              task.assignedTo.username ||
+                              "assignee",
+                            name:
                               task.assignedTo.fullName ||
-                              task.assignedTo.username
-                            }
-                          />
-                        ) : null}
-                        <AvatarFallback className="text-[10px]">
-                          {getAssigneeInitials(task.assignedTo)}
-                        </AvatarFallback>
-                      </Avatar>
+                              task.assignedTo.username ||
+                              "Assignee",
+                            designation: task.assignedTo.username
+                              ? `@${task.assignedTo.username}`
+                              : "Assigned",
+                            image: task.assignedTo.avatar?.url,
+                          },
+                        ]}
+                      />
                     ) : null}
                   </div>
                 </Link>
