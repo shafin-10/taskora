@@ -1,58 +1,82 @@
 import { Link } from "react-router";
-import { Github } from "lucide-react";
+import { Github, Globe, Mail } from "lucide-react";
 import { TaskoraLogo } from "@/components/shared/TaskoraLogo";
 import { GITHUB_REPO_URL } from "@/constants/links";
 
+const FOOTER_LINKS = [
+  { label: "Features", href: "/#features", type: "anchor" },
+  { label: "How it Works", href: "/#how-it-works", type: "anchor" },
+  { label: "Roles", href: "/#roles", type: "anchor" },
+  { label: "Sign In", href: "/login", type: "route" },
+  { label: "Launch Workspace", href: "/register", type: "route" },
+];
+
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-10 sm:flex-row sm:px-6">
-        <div className="flex flex-col items-center gap-2 sm:items-start">
-          <Link to="/">
+    <footer className="relative border-t border-border bg-background">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        {/* Centered brand logo & horizontal navigation */}
+        <div className="flex flex-col items-center text-center">
+          <Link to="/" className="focus-visible:outline-none">
             <TaskoraLogo />
           </Link>
-          <p className="text-xs text-muted-foreground">
-            Collaborative project and task management built for focused teams.
-          </p>
+
+          <nav
+            aria-label="Footer navigation"
+            className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-muted-foreground"
+          >
+            {FOOTER_LINKS.map((item) =>
+              item.type === "route" ? (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="transition-colors hover:text-foreground"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="transition-colors hover:text-foreground"
+                >
+                  {item.label}
+                </a>
+              ),
+            )}
+          </nav>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
-          <a href="/#features" className="transition-colors hover:text-foreground">
-            Features
-          </a>
-          <a
-            href="/#how-it-works"
-            className="transition-colors hover:text-foreground"
-          >
-            How it Works
-          </a>
-          <a href="/#roles" className="transition-colors hover:text-foreground">
-            Roles
-          </a>
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-          >
-            <Github className="size-4" />
-            GitHub
-          </a>
-        </div>
-      </div>
+        {/* Dashed divider */}
+        <div className="my-10 w-full border-t border-dashed border-border" />
 
-      <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
+        {/* Bottom copyright & social icon row */}
+        <div className="flex flex-col items-center justify-between gap-4 text-xs text-muted-foreground sm:flex-row">
           <p>&copy; {new Date().getFullYear()} Taskora. All rights reserved.</p>
+
           <div className="flex items-center gap-4">
-            <Link to="/login" className="transition-colors hover:text-foreground">
-              Sign In
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Taskora on GitHub"
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Github className="size-4" />
+            </a>
+            <Link
+              to="/"
+              aria-label="Taskora Website"
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Globe className="size-4" />
             </Link>
             <Link
               to="/register"
-              className="transition-colors hover:text-foreground"
+              aria-label="Contact or Get Started"
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
-              Get Started
+              <Mail className="size-4" />
             </Link>
           </div>
         </div>

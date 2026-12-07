@@ -9,6 +9,7 @@ import {
   registerApi,
   resendEmailVerificationApi,
   resetPasswordApi,
+  updateAvatarApi,
   verifyEmailApi,
 } from "@/features/auth/api";
 import { useAuthStore } from "@/stores/auth.store";
@@ -134,6 +135,29 @@ export function useChangePassword() {
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Failed to change password"));
+    },
+  });
+}
+
+export function useUpdateAvatar() {
+  const setUser = useAuthStore((state) => state.setUser);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateAvatarApi,
+    onSuccess: (response) => {
+      if (response?.data) {
+        setUser(response.data);
+      }
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      toast.success(response?.message || "Profile picture updated");
+    },
+    onError: (error) => {
+      toast.error(
+        getApiErrorMessage(error, "Failed to update profile picture"),
+      );
     },
   });
 }

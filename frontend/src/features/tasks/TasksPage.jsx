@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { FolderKanban, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ProjectTasksPanel } from "@/features/tasks/components/ProjectTasksPanel";
 import { useProjects } from "@/features/projects/hooks";
-import { ROLE_META } from "@/constants/enums";
 import { cn } from "@/lib/utils";
 
 export function TasksPage() {
@@ -66,7 +64,6 @@ export function TasksPage() {
           <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
             {projectItems.map((item) => {
               const isSelected = item.project._id === selectedProjectId;
-              const roleInfo = ROLE_META[item.role];
 
               return (
                 <button
@@ -74,18 +71,14 @@ export function TasksPage() {
                   type="button"
                   onClick={() => setSelectedProjectId(item.project._id)}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+                    "inline-flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition-colors",
                     isSelected
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground",
+                      ? "border-primary/50 bg-primary/10 text-primary"
+                      : "border-border bg-card text-foreground/80 hover:border-primary/30 hover:text-primary",
                   )}
                 >
-                  <span className="max-w-44 truncate">{item.project.name}</span>
-                  {roleInfo ? (
-                    <Badge variant={roleInfo.badgeVariant} className="text-[10px]">
-                      {roleInfo.label}
-                    </Badge>
-                  ) : null}
+                  <FolderKanban className="size-3.5 shrink-0" />
+                  <span className="max-w-48 truncate">{item.project.name}</span>
                 </button>
               );
             })}

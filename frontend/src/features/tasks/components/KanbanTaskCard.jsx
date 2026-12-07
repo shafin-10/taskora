@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { formatDistanceToNow } from "date-fns";
@@ -37,6 +38,7 @@ export function TaskCardBody({
   canManage,
   onEdit,
   onDelete,
+  onCardClick,
   isOverlay = false,
 }) {
   const attachmentCount = task.attachments?.length || 0;
@@ -45,9 +47,10 @@ export function TaskCardBody({
 
   return (
     <div
+      onClick={onCardClick}
       className={cn(
         "rounded-lg border border-border bg-card p-3.5 text-left shadow-xs transition-colors",
-        !isOverlay && "hover:border-foreground/20",
+        !isOverlay && "cursor-pointer hover:border-primary/40",
         isOverlay && "rotate-1 border-primary/40 shadow-md",
       )}
     >
@@ -59,6 +62,7 @@ export function TaskCardBody({
           <Link
             to={`/app/projects/${projectId}/tasks/${task._id}`}
             onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             className="line-clamp-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
           >
             {task.title}
@@ -66,43 +70,48 @@ export function TaskCardBody({
         </div>
 
         {!isOverlay ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onPointerDown={(e) => e.stopPropagation()}
-                className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label="Task actions"
-              >
-                <MoreHorizontal className="size-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link to={`/app/projects/${projectId}/tasks/${task._id}`}>
-                  <ExternalLink className="size-4" />
-                  Open details
-                </Link>
-              </DropdownMenuItem>
-              {canManage ? (
-                <>
-                  <DropdownMenuItem onClick={() => onEdit(task)}>
-                    <Pencil className="size-4" />
-                    Edit task
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => onDelete(task)}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <Trash2 className="size-4" />
-                    Delete task
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div
+            data-no-card-nav="true"
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+                  aria-label="Task actions"
+                >
+                  <MoreHorizontal className="size-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link to={`/app/projects/${projectId}/tasks/${task._id}`}>
+                    <ExternalLink className="size-4" />
+                    Open details
+                  </Link>
+                </DropdownMenuItem>
+                {canManage ? (
+                  <>
+                    <DropdownMenuItem onClick={() => onEdit(task)}>
+                      <Pencil className="size-4" />
+                      Edit task
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => onDelete(task)}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <Trash2 className="size-4" />
+                      Delete task
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         ) : null}
       </div>
 
@@ -155,6 +164,9 @@ export function KanbanTaskCard({
   onEdit,
   onDelete,
 }) {
+  const navigate = useNavigate();
+  const wasDraggedRef = useRef(false);
+
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: task._id,
@@ -164,6 +176,23 @@ export function KanbanTaskCard({
         status: task.status,
       },
     });
+
+  useEffect(() => {
+    if (isDragging) {
+      wasDraggedRef.current = true;
+    }
+  }, [isDragging]);
+
+  const handleCardClick = (event) => {
+    if (wasDraggedRef.current) {
+      wasDraggedRef.current = false;
+      return;
+    }
+    if (event.target.closest("[data-no-card-nav='true']")) {
+      return;
+    }
+    navigate(`/app/projects/${projectId}/tasks/${task._id}`);
+  };
 
   const style = transform
     ? {
@@ -176,8 +205,12 @@ export function KanbanTaskCard({
       ref={setNodeRef}
       style={style}
       {...(canManage ? { ...listeners, ...attributes } : {})}
+      onPointerDown={(event) => {
+        wasDraggedRef.current = false;
+        listeners?.onPointerDown?.(event);
+      }}
       className={cn(
-        canManage && "cursor-grab active:cursor-grabbing",
+        canManage ? "cursor-pointer active:cursor-grabbing" : "cursor-pointer",
         isDragging && "opacity-35",
       )}
     >
@@ -187,6 +220,7 @@ export function KanbanTaskCard({
         canManage={canManage}
         onEdit={onEdit}
         onDelete={onDelete}
+        onCardClick={handleCardClick}
       />
     </div>
   );

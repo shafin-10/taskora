@@ -12,7 +12,6 @@ import {
   Settings,
   Users,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -127,14 +126,9 @@ export function ProjectDetailsPage() {
 
         <div className="mt-3 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                {project.name}
-              </h1>
-              {roleInfo ? (
-                <Badge variant={roleInfo.badgeVariant}>{roleInfo.label}</Badge>
-              ) : null}
-            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-primary">
+              {project.name}
+            </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
               {project.description || "No description provided for this project."}
             </p>

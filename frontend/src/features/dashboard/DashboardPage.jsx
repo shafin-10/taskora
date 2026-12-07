@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { AlertCircle, FolderKanban, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { useAuthStore } from "@/stores/auth.store";
 import { useDashboardData } from "@/features/dashboard/hooks";
 import { DashboardStats } from "@/features/dashboard/components/DashboardStats";
 import { TaskStatusChart } from "@/features/dashboard/components/TaskStatusChart";
@@ -13,16 +12,13 @@ import { DashboardSkeleton } from "@/features/dashboard/components/DashboardSkel
 import { getApiErrorMessage } from "@/utils/api-error";
 
 export function DashboardPage() {
-  const user = useAuthStore((state) => state.user);
   const { summary, isLoading, isError, error, refetch } = useDashboardData();
-
-  const greetingName = user?.fullName || user?.username || "there";
 
   return (
     <div>
       <PageHeader
-        title={`Welcome back, ${greetingName}`}
-        description="Here is an overview of your projects, task progress, and recent workspace activity."
+        title="Workspace Overview"
+        description="See what's moving, what's waiting, and where your team needs focus today."
         actions={
           <Button asChild size="sm">
             <Link to="/app/projects">

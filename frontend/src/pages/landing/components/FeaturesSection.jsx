@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import {
   CheckSquare,
   FileText,
@@ -8,33 +7,39 @@ import {
   Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 
 const FEATURES = [
   {
     title: "Project management",
     description:
       "Create dedicated project workspaces with clear ownership, member counts, and focused descriptions.",
-    icon: FolderKanban,
-    span: "md:col-span-3 lg:col-span-4",
-    preview: (
-      <div className="mt-5 grid grid-cols-2 gap-2.5">
-        <div className="rounded-md border border-border bg-surface p-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-foreground">Core Platform</span>
-            <span className="tabular-nums text-muted-foreground">6 members</span>
+    icon: <FolderKanban className="h-4 w-4 text-primary" />,
+    className: "md:col-span-2",
+    header: (
+      <div className="flex h-full min-h-[6rem] w-full flex-1 items-center justify-center rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200/70 p-4 dark:from-neutral-900 dark:to-neutral-800">
+        <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="rounded-lg border border-border bg-card p-3 shadow-xs">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-foreground">Core Platform</span>
+              <span className="tabular-nums text-muted-foreground">
+                6 members
+              </span>
+            </div>
+            <div className="mt-2.5 h-1.5 w-full rounded-full bg-secondary">
+              <div className="h-full w-4/5 rounded-full bg-primary" />
+            </div>
           </div>
-          <div className="mt-2 h-1.5 w-full rounded-full bg-secondary">
-            <div className="h-full w-4/5 rounded-full bg-primary" />
-          </div>
-        </div>
-        <div className="rounded-md border border-border bg-surface p-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-foreground">Client Portal</span>
-            <span className="tabular-nums text-muted-foreground">4 members</span>
-          </div>
-          <div className="mt-2 h-1.5 w-full rounded-full bg-secondary">
-            <div className="h-full w-3/5 rounded-full bg-primary" />
+          <div className="rounded-lg border border-border bg-card p-3 shadow-xs">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-foreground">Client Portal</span>
+              <span className="tabular-nums text-muted-foreground">
+                4 members
+              </span>
+            </div>
+            <div className="mt-2.5 h-1.5 w-full rounded-full bg-secondary">
+              <div className="h-full w-3/5 rounded-full bg-primary" />
+            </div>
           </div>
         </div>
       </div>
@@ -44,10 +49,10 @@ const FEATURES = [
     title: "Role-based permissions",
     description:
       "Three-tier access control across Admin, Project Admin, and Member keeps sensitive actions protected.",
-    icon: ShieldCheck,
-    span: "md:col-span-3 lg:col-span-2",
-    preview: (
-      <div className="mt-5 flex flex-wrap gap-1.5">
+    icon: <ShieldCheck className="h-4 w-4 text-primary" />,
+    className: "",
+    header: (
+      <div className="flex h-full min-h-[6rem] w-full flex-1 flex-wrap content-center items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200/70 p-4 dark:from-neutral-900 dark:to-neutral-800">
         <Badge variant="default">Admin</Badge>
         <Badge variant="secondary">Project Admin</Badge>
         <Badge variant="outline">Member</Badge>
@@ -57,17 +62,19 @@ const FEATURES = [
   {
     title: "Task & subtask organization",
     description:
-      "Break complex deliverables into structured tasks with checklist subtasks and clear Todo, In Progress, and Completed states.",
-    icon: CheckSquare,
-    span: "md:col-span-3 lg:col-span-2",
-    preview: (
-      <div className="mt-5 space-y-1.5 text-xs">
-        <div className="flex items-center justify-between rounded-md border border-border bg-surface px-2.5 py-1.5">
-          <span className="text-muted-foreground line-through">API schema</span>
+      "Break deliverables into tasks and checklists across Todo, In Progress, and Completed.",
+    icon: <CheckSquare className="h-4 w-4 text-primary" />,
+    className: "",
+    header: (
+      <div className="flex h-full min-h-[6rem] w-full flex-1 flex-col justify-center gap-2 rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200/70 p-3.5 text-xs dark:from-neutral-900 dark:to-neutral-800">
+        <div className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5">
+          <span className="truncate text-muted-foreground line-through">
+            API schema
+          </span>
           <Badge variant="success">Completed</Badge>
         </div>
-        <div className="flex items-center justify-between rounded-md border border-border bg-surface px-2.5 py-1.5">
-          <span className="text-foreground">Kanban board</span>
+        <div className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5">
+          <span className="truncate text-foreground">Kanban board</span>
           <Badge variant="warning">In Progress</Badge>
         </div>
       </div>
@@ -77,20 +84,22 @@ const FEATURES = [
     title: "Team collaboration",
     description:
       "Invite teammates via email, assign tasks directly to project members, and let members update subtask completion status.",
-    icon: Users,
-    span: "md:col-span-3 lg:col-span-4",
-    preview: (
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3.5 py-2.5 text-xs">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 font-medium text-primary">
-            AK
-          </span>
-          <div>
-            <p className="font-medium text-foreground">alex@taskora.dev</p>
-            <p className="text-muted-foreground">Invited as Project Admin</p>
+    icon: <Users className="h-4 w-4 text-primary" />,
+    className: "md:col-span-2",
+    header: (
+      <div className="flex h-full min-h-[6rem] w-full flex-1 items-center justify-center rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200/70 p-4 dark:from-neutral-900 dark:to-neutral-800">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-xs shadow-xs">
+          <div className="flex items-center gap-3">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+              AK
+            </span>
+            <div>
+              <p className="font-medium text-foreground">alex@taskora.dev</p>
+              <p className="text-muted-foreground">Invited as Project Admin</p>
+            </div>
           </div>
+          <Badge variant="secondary">Active</Badge>
         </div>
-        <Badge variant="secondary">Active</Badge>
       </div>
     ),
   },
@@ -98,16 +107,16 @@ const FEATURES = [
     title: "File attachments",
     description:
       "Attach specs, screenshots, and supporting documents directly to tasks with full file metadata tracking.",
-    icon: Paperclip,
-    span: "md:col-span-3",
-    preview: (
-      <div className="mt-5 flex flex-wrap gap-2 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1">
-          <Paperclip className="size-3" />
+    icon: <Paperclip className="h-4 w-4 text-primary" />,
+    className: "md:col-span-2",
+    header: (
+      <div className="flex h-full min-h-[6rem] w-full flex-1 flex-wrap content-center items-center justify-center gap-2.5 rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200/70 p-4 text-xs text-muted-foreground dark:from-neutral-900 dark:to-neutral-800">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-foreground shadow-xs">
+          <Paperclip className="size-3.5 text-primary" />
           architecture-spec.pdf
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1">
-          <Paperclip className="size-3" />
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-foreground shadow-xs">
+          <Paperclip className="size-3.5 text-primary" />
           wireframe-v2.png
         </span>
       </div>
@@ -117,14 +126,16 @@ const FEATURES = [
     title: "Project notes",
     description:
       "Maintain centralized meeting summaries, decisions, and documentation right inside each project workspace.",
-    icon: FileText,
-    span: "md:col-span-3",
-    preview: (
-      <div className="mt-5 rounded-md border border-border bg-surface px-3 py-2.5 text-xs">
-        <p className="font-medium text-foreground">Sprint 4 Release Notes</p>
-        <p className="mt-1 line-clamp-1 text-muted-foreground">
-          Finalized role-based access rules and email verification workflow...
-        </p>
+    icon: <FileText className="h-4 w-4 text-primary" />,
+    className: "",
+    header: (
+      <div className="flex h-full min-h-[6rem] w-full flex-1 items-center rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200/70 p-3.5 text-xs dark:from-neutral-900 dark:to-neutral-800">
+        <div className="w-full rounded-lg border border-border bg-card p-3 shadow-xs">
+          <p className="font-medium text-foreground">Sprint 4 Release Notes</p>
+          <p className="mt-1 line-clamp-2 text-muted-foreground">
+            Finalized role-based access rules and email verification workflow...
+          </p>
+        </div>
       </div>
     ),
   },
@@ -134,7 +145,7 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="scroll-mt-16 border-b border-border bg-surface/40 py-20 sm:py-24"
+      className="scroll-mt-20 border-b border-border bg-surface/40 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
@@ -150,42 +161,18 @@ export function FeaturesSection() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-6">
-          {FEATURES.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <motion.article
-                key={feature.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.35,
-                  delay: index * 0.05,
-                  ease: "easeOut",
-                }}
-                className={cn(
-                  "flex flex-col justify-between rounded-xl border border-border bg-card p-6 transition-colors hover:border-foreground/20",
-                  feature.span,
-                )}
-              >
-                <div>
-                  <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground">
-                    <Icon className="size-4" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {feature.description}
-                  </p>
-                </div>
-
-                {feature.preview}
-              </motion.article>
-            );
-          })}
-        </div>
+        <BentoGrid className="mt-12 max-w-none">
+          {FEATURES.map((item) => (
+            <BentoGridItem
+              key={item.title}
+              title={item.title}
+              description={item.description}
+              header={item.header}
+              icon={item.icon}
+              className={item.className}
+            />
+          ))}
+        </BentoGrid>
       </div>
     </section>
   );

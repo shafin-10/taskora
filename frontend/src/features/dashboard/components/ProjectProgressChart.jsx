@@ -88,7 +88,7 @@ export function ProjectProgressChart({ data }) {
                   dataKey="todo"
                   name="Todo"
                   stackId="tasks"
-                  fill="#4f46e5"
+                  fill="var(--primary)"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

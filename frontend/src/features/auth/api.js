@@ -54,3 +54,12 @@ export async function changePasswordApi(payload) {
   const { data } = await apiClient.post("/auth/change-password", payload);
   return data;
 }
+
+export async function updateAvatarApi(file) {
+  const formData = new FormData();
+  formData.append("avatar", file);
+  const { data } = await apiClient.patch("/auth/avatar", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+}

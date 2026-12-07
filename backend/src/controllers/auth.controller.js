@@ -9,6 +9,7 @@ import {
     sendEmail,
 } from "../utils/mail.js";
 import crypto from "crypto";
+import fs from "fs";
 import jwt from "jsonwebtoken";
 
 const generateAccessAndRefreshToken = async (userId) => {
@@ -382,6 +383,51 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
     )
 });
 
+const updateUserAvatar = asyncHandler(async (req, res) => {
+    if (!req.file) {
+        throw new ApiError(400, "Avatar image is required");
+    }
+
+    const allowedMime = /^image\/(jpeg|jpg|png|webp|gif)$/;
+    if (!allowedMime.test(req.file.mimetype)) {
+        fs.unlink(req.file.path, () => {});
+        throw new ApiError(
+            400,
+            "Only image files (JPG, PNG, WEBP, GIF) are allowed",
+        );
+    }
+
+    const user = await User.findById(req.user?._id);
+
+    if (!user) {
+        fs.unlink(req.file.path, () => {});
+        throw new ApiError(404, "User does not exist");
+    }
+
+    const previousLocalPath = user.avatar?.localPath;
+    const baseUrl = config.serverUrl || `${req.protocol}://${req.get("host")}`;
+    const avatarUrl = `${baseUrl}/images/${req.file.filename}`;
+
+    user.avatar = {
+        url: avatarUrl,
+        localPath: req.file.path,
+    };
+
+    await user.save({ validateBeforeSave: false });
+
+    if (previousLocalPath && previousLocalPath !== req.file.path) {
+        fs.unlink(previousLocalPath, () => {});
+    }
+
+    const updatedUser = await User.findById(user._id).select(
+        "-password -refreshToken -emailVerificationToken -emailVerificationExpiry -forgotPasswordToken -forgotPasswordExpiry",
+    );
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, updatedUser, "Avatar updated successfully"));
+});
+
 export {
     registerUser,
     loginUser,
@@ -393,4 +439,5 @@ export {
     forgotPasswordRequest,
     resetForgotPassword,
     changeCurrentPassword,
+    updateUserAvatar,
 };

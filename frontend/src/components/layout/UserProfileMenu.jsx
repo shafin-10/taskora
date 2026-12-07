@@ -32,7 +32,7 @@ export function UserProfileMenu() {
   const avatarUrl = user?.avatar?.url;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
