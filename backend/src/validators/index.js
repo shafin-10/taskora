@@ -165,6 +165,12 @@ const updateSubtaskValidator = () => {
     ];
 };
 
+const projectNoteValidator = () => {
+    return [
+        body("content").trim().notEmpty().withMessage("Content is required"),
+    ];
+};
+
 export {
     userRegistrationValidator,
     userLoginValidator,
@@ -178,4 +184,5 @@ export {
     updateTaskValidator,
     createSubtaskValidator,
     updateSubtaskValidator,
+    projectNoteValidator,
 };
