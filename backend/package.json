@@ -17,6 +17,7 @@
     "prettier": "3.10.1"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -27,6 +28,7 @@
     "mailgen": "^2.0.36",
     "mongoose": "^9.13.0",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "resend": "^6.43.0"
   }
 }

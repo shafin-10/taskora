@@ -9,6 +9,7 @@ import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { User } from "../models/user.models.js";
 import config from "../config/index.js";
+import { saveUploadedFile } from "../utils/storage.js";
 
 // GET /:projectId - List project tasks (secured, role-based) getTask
 const getTasks = asyncHandler(async (req, res) => {
@@ -40,13 +41,19 @@ const postTasks = asyncHandler(async (req, res) => {
 
     const baseUrl = config.serverUrl || `${req.protocol}://${req.get("host")}`;
 
-    const attachments = files.map((file) => {
-        return {
-            url: `${baseUrl}/images/${file.filename}`,
-            mimeType: file.mimetype,
-            size: file.size,
-        };
-    });
+    const attachments = await Promise.all(
+        files.map(async (file) => {
+            const uploaded = await saveUploadedFile(file, {
+                folder: "attachments",
+                baseUrl,
+            });
+            return {
+                url: uploaded.url,
+                mimeType: file.mimetype,
+                size: file.size,
+            };
+        }),
+    );
 
     if (assignedTo) {
         if (!mongoose.Types.ObjectId.isValid(assignedTo)) {
@@ -210,11 +217,19 @@ const updateTask = asyncHandler(async (req, res) => {
     const files = req.files || [];
     const baseUrl = config.serverUrl || `${req.protocol}://${req.get("host")}`;
 
-    const newAttachments = files.map((file) => ({
-        url: `${baseUrl}/images/${file.filename}`,
-        mimeType: file.mimetype,
-        size: file.size,
-    }));
+    const newAttachments = await Promise.all(
+        files.map(async (file) => {
+            const uploaded = await saveUploadedFile(file, {
+                folder: "attachments",
+                baseUrl,
+            });
+            return {
+                url: uploaded.url,
+                mimeType: file.mimetype,
+                size: file.size,
+            };
+        }),
+    );
 
     const updateFields = {};
     if (title !== undefined) updateFields.title = title;

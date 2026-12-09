@@ -2,6 +2,9 @@
 
 > **Every project. Every task. One workspace.**
 
+**Live App:** https://taskora-five-gamma.vercel.app  
+**Live API:** https://taskora-api-blush.vercel.app/api/v1 ([Health Check](https://taskora-api-blush.vercel.app/api/v1/healthCheck))
+
 Taskora is a full-stack collaborative project and task management web application built with **React 19**, **Vite**, **Tailwind CSS v4**, **Node.js**, **Express 5**, and **MongoDB**. Teams can organize projects, invite collaborators with role-based permissions, track tasks and subtasks across a drag-and-drop Kanban board, attach files, and maintain shared project notes.
 
 ---
@@ -10,7 +13,7 @@ Taskora is a full-stack collaborative project and task management web applicatio
 
 ### Public Website & Authentication
 - **SaaS Landing Page:** Hero section with a live animated dashboard preview (`Todo → In Progress → Completed`), Bento feature grid, 3-step workflow, and an interactive role-permission explorer.
-- **Full Auth Lifecycle:** Registration, email verification (Nodemailer + Mailgen + Mailtrap), login, logout, forgot/reset password, change password, and automatic JWT access-token refresh via `httpOnly` cookies.
+- **Full Auth Lifecycle:** Registration, email verification (Resend / SMTP + Mailgen), login, logout, forgot/reset password, change password, profile avatar uploads, and automatic JWT access-token refresh via `httpOnly` cookies.
 - **Route Guards:** Separate `PublicLayout`, `AuthLayout`, and `AppLayout` shells with `ProtectedRoute` (preserving intended destination) and `GuestRoute`.
 
 ### Internal Workspace (`/app/*`)
@@ -35,7 +38,8 @@ Taskora is a full-stack collaborative project and task management web applicatio
 ### Backend (`backend/`)
 - **Core:** Node.js (ESM), Express 5, MongoDB, Mongoose 9
 - **Auth & Security:** `jsonwebtoken`, `bcrypt`, `cookie-parser`, `cors`, `express-validator`
-- **Files & Email:** `multer` (disk storage in `public/images`), `nodemailer`, `mailgen`
+- **Files & Email:** `multer` (memory storage + Vercel Blob / local disk), `resend` (with Nodemailer SMTP fallback), `mailgen`
+- **Deployment:** Vercel (frontend Vite SPA + backend Express serverless API)
 
 ---
 
@@ -98,7 +102,7 @@ taskora/
 
 | Module | Base Path | Key Endpoints |
 | --- | --- | --- |
-| **Auth** | `/api/v1/auth` | `POST /register`, `POST /login`, `POST /logout`, `GET /current-user`, `POST /refresh-token`, `POST /change-password`, `GET /verify-email/:verificationToken`, `POST /resend-email-verification`, `POST /forgot-password`, `POST /reset-password/:resetToken` |
+| **Auth** | `/api/v1/auth` | `POST /register`, `POST /login`, `POST /logout`, `GET /current-user`, `PATCH /avatar`, `POST /refresh-token`, `POST /change-password`, `GET /verify-email/:verificationToken`, `POST /resend-email-verification`, `POST /forgot-password`, `POST /reset-password/:resetToken` |
 | **Projects** | `/api/v1/projects` | `GET /`, `POST /`, `GET /:projectId`, `PUT /:projectId`, `DELETE /:projectId`, `GET /:projectId/members`, `POST /:projectId/members`, `PUT /:projectId/members/:userId`, `DELETE /:projectId/members/:userId` |
 | **Tasks & Subtasks** | `/api/v1/tasks` | `GET /:projectId`, `POST /:projectId`, `GET /:projectId/t/:taskId`, `PUT /:projectId/t/:taskId`, `DELETE /:projectId/t/:taskId`, `POST /:projectId/t/:taskId/subtasks`, `PUT /:projectId/st/:subTaskId`, `DELETE /:projectId/st/:subTaskId` |
 | **Notes** | `/api/v1/notes` | `GET /:projectId`, `POST /:projectId`, `GET /:projectId/n/:noteId`, `PUT /:projectId/n/:noteId`, `DELETE /:projectId/n/:noteId` |
@@ -111,7 +115,7 @@ taskora/
 ### Prerequisites
 - Node.js `>= 20`
 - MongoDB (local or MongoDB Atlas)
-- Mailtrap SMTP credentials (for email verification and password reset emails)
+- Resend API key (recommended for email verification and password reset) or SMTP credentials for local sandbox testing
 
 ### 1. Clone the repository
 ```bash
@@ -125,10 +129,12 @@ cd backend
 npm install
 ```
 
-Create `backend/.env`:
+Create `backend/.env` (see `backend/.env.example`):
 ```env
 PORT=8000
+NODE_ENV=development
 CORS_ORIGIN=http://localhost:5173
+FRONTEND_URL=http://localhost:5173
 MONGO_URI=your_mongodb_connection_string
 
 ACCESS_TOKEN_SECRET=your_access_token_secret
@@ -137,14 +143,21 @@ ACCESS_TOKEN_EXPIRY=1d
 REFRESH_TOKEN_SECRET=your_refresh_token_secret
 REFRESH_TOKEN_EXPIRY=7d
 
+# Primary email provider (Resend)
+RESEND_API_KEY=your_resend_api_key
+MAIL_FROM=Taskora <onboarding@resend.dev>
+
+# Optional fallback SMTP (local sandbox testing)
 MAILTRAP_SMTP_HOST=sandbox.smtp.mailtrap.io
 MAILTRAP_SMTP_PORT=587
 MAILTRAP_SMTP_USER=your_mailtrap_user
 MAILTRAP_SMTP_PASS=your_mailtrap_pass
-MAIL_FROM=mail.taskora@example.com
 
 SERVER_URL=http://localhost:8000
 FORGOT_PASSWORD_REDIRECT_URL=http://localhost:5173/reset-password
+
+# Optional cloud file storage on Vercel
+BLOB_READ_WRITE_TOKEN=
 ```
 
 Start the backend:

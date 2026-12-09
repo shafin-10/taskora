@@ -9,8 +9,14 @@ import {
     sendEmail,
 } from "../utils/mail.js";
 import crypto from "crypto";
-import fs from "fs";
 import jwt from "jsonwebtoken";
+import { deleteUploadedFile, saveUploadedFile } from "../utils/storage.js";
+
+const getCookieOptions = () => ({
+    httpOnly: true,
+    secure: config.isProduction,
+    sameSite: config.isProduction ? "none" : "lax",
+});
 
 const generateAccessAndRefreshToken = async (userId) => {
     try {
@@ -63,14 +69,23 @@ const registerUser = asyncHandler(async (req, res) => {
 
     await user.save({ validateBeforeSave: false });
 
-    await sendEmail({
-        email: user?.email,
-        subject: "Please verify your email",
-        mailgenContent: emailVerificationMailgenContent(
-            user.username,
-            `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unhashedToken}`,
-        ),
-    });
+    let verificationEmailSent = true;
+    try {
+        await sendEmail({
+            email: user?.email,
+            subject: "Please verify your email",
+            mailgenContent: emailVerificationMailgenContent(
+                user.username,
+                `${config.frontendUrl}/verify-email/${unhashedToken}`,
+            ),
+        });
+    } catch (emailError) {
+        verificationEmailSent = false;
+        console.error(
+            "Registration succeeded, but verification email failed:",
+            emailError?.message || emailError,
+        );
+    }
 
     const createdUser = await User.findById(user._id).select(
         "username email avatar fullName isEmailVerified createdAt updatedAt",
@@ -89,7 +104,9 @@ const registerUser = asyncHandler(async (req, res) => {
             {
                 user: createdUser,
             },
-            "User registered successfully and verification email has been sent to your email",
+            verificationEmailSent
+                ? "User registered successfully and verification email has been sent to your email"
+                : "User registered successfully. You can request a verification email from your workspace settings.",
         ),
     );
 });
@@ -121,10 +138,7 @@ const loginUser = asyncHandler(async (req, res) => {
         "username email avatar fullName isEmailVerified createdAt updatedAt",
     );
 
-    const options = {
-        httpOnly: true,
-        secure: true,
-    };
+    const options = getCookieOptions();
 
     return res
         .status(200)
@@ -150,10 +164,7 @@ const logoutUser = asyncHandler(async (req, res) => {
         },
     });
 
-    const options = {
-        httpOnly: true,
-        secure: true,
-    };
+    const options = getCookieOptions();
 
     return res
         .status(200)
@@ -231,7 +242,7 @@ const resendEmailVerification = asyncHandler(async (req, res) => {
         subject: "Please verify your email",
         mailgenContent: emailVerificationMailgenContent(
             user.username,
-            `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unhashedToken}`,
+            `${config.frontendUrl}/verify-email/${unhashedToken}`,
         ),
     });
 
@@ -267,10 +278,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         const { accessToken, refreshToken: newRefreshToken } =
             await generateAccessAndRefreshToken(user._id);
 
-        const options = {
-            httpOnly: true,
-            secure: true,
-        };
+        const options = getCookieOptions();
 
         return res
             .status(200)
@@ -390,7 +398,6 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
 
     const allowedMime = /^image\/(jpeg|jpg|png|webp|gif)$/;
     if (!allowedMime.test(req.file.mimetype)) {
-        fs.unlink(req.file.path, () => {});
         throw new ApiError(
             400,
             "Only image files (JPG, PNG, WEBP, GIF) are allowed",
@@ -400,23 +407,25 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
     const user = await User.findById(req.user?._id);
 
     if (!user) {
-        fs.unlink(req.file.path, () => {});
         throw new ApiError(404, "User does not exist");
     }
 
     const previousLocalPath = user.avatar?.localPath;
     const baseUrl = config.serverUrl || `${req.protocol}://${req.get("host")}`;
-    const avatarUrl = `${baseUrl}/images/${req.file.filename}`;
+    const uploaded = await saveUploadedFile(req.file, {
+        folder: "avatars",
+        baseUrl,
+    });
 
     user.avatar = {
-        url: avatarUrl,
-        localPath: req.file.path,
+        url: uploaded.url,
+        localPath: uploaded.localPath,
     };
 
     await user.save({ validateBeforeSave: false });
 
-    if (previousLocalPath && previousLocalPath !== req.file.path) {
-        fs.unlink(previousLocalPath, () => {});
+    if (previousLocalPath && previousLocalPath !== uploaded.localPath) {
+        await deleteUploadedFile(previousLocalPath);
     }
 
     const updatedUser = await User.findById(user._id).select(
