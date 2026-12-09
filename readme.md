@@ -3,7 +3,6 @@
 > **Every project. Every task. One workspace.**
 
 **Live App:** https://taskora-five-gamma.vercel.app  
-**Live API:** https://taskora-api-blush.vercel.app/api/v1 ([Health Check](https://taskora-api-blush.vercel.app/api/v1/healthCheck))
 
 Taskora is a full-stack collaborative project and task management web application built with **React 19**, **Vite**, **Tailwind CSS v4**, **Node.js**, **Express 5**, and **MongoDB**. Teams can organize projects, invite collaborators with role-based permissions, track tasks and subtasks across a drag-and-drop Kanban board, attach files, and maintain shared project notes.
 
